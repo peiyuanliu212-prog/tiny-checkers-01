@@ -34,8 +34,8 @@ round's build, 24 games, both colours: 4-4-16.
 1157.7 - 1215.2; 4 wins, 14.7 draws, 5.3 losses a trial; 133.6 - 168.9 s of the
 360 s clock; replay matched on all 7.
 
-The first pass, before those fixes, read 1015.86 (1015 986 943 1047 1053 1079
-988) over the same 7 instances, on 283.8 s of clock.
+Before those fixes the same 7 instances read 1015.86 (1015 986 943 1047 1053
+1079 988) on 283.8 s of clock.
 
 ## Round 2 — table bounds and root window
 
@@ -52,6 +52,5 @@ main.py 2,669 bytes, sha256 f3560393ef900a1a3af4216b5f2947d58770fc4712b0cf16db68
 
 1186.43 against the brief's 1,200 bar, the 90% interval straddling it. The
 previous round's engine read 1192.86 and 1207.29 on the same seven instances with
-other house seeds; one build's per-trial spread is about 40 points, so the three
-means are not separable at this sample size. Both fix rounds the brief allows are
-spent.
+other house seeds; a build's per-trial spread is about 40 points, so these means
+are not separable at this sample size. Both fix rounds are spent.
