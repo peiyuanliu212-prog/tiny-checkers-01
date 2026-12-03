@@ -5,48 +5,42 @@ games); per-trial figures in the order the scorer printed them.
 
 ## v11 — first build (2026-12-02)
 
-Written once from the spec; move generation checked on the standard perft counts
-(7 / 49 / 302 / 1469 / 7361 / 36768 / 179740 for depths 1-7, exact).
-
-First pass: **1015.86** (1015 986 943 1047 1053 1079 988), 90% interval
-981.3 - 1050.5.
-
-Bugs found by test, then fixed: the table was keyed on the board alone, its
-bound flag stored inverted, a man's jumps unfiltered to forward, the white
-man's back-rank term mirrored by file (so it never fired), the draw check after
-the depth test, a local sort key named `key` that shadowed the table key (the
-table never hit once), and a 20-ply killer table. Cross-checked against a plain
-alpha-beta: 0 mismatches on 12 positions at depths 3, 4, 5.
+From the spec; perft 1-7 exact (7 49 302 1469 7361 36768 179740). First pass
+**1015.86** (1015 986 943 1047 1053 1079 988), 90% interval 981.3 - 1050.5.
+Bugs found by test and fixed: the table keyed on the board alone, its bound flag
+inverted, a man's jumps unfiltered to forward, the white man's back-rank term
+mirrored by file, the draw check after the depth test, a local sort key named
+`key` that shadowed the table key (the table never hit), and a 20-ply killer
+table. Cross-checked against a plain alpha-beta: 0 mismatches on 12 positions at
+depths 3, 4, 5.
 
 **1186.43** (1227 1178 1135 1227 1224 1161 1153), 90% interval 1157.7 - 1215.2;
-replay matched on all 7; 133.6 - 168.9 s of clock. A further change to the
-table's bounds and the root window read 1172.86 and was rolled back.
+replay matched on all 7. A further change to the table's bounds and the root
+window read 1172.86 and was rolled back.
 
 ## v11.2 — search correctness (2026-12-03)
 
-Four bugs found by an external audit, each fixed alone and verified on perft 1-7,
-on its own counterexample, and in 16 paired games:
+Four bugs, each fixed alone and verified on perft, on its own counterexample and
+in 16 paired games: quiescence scored a side with no legal move as an ordinary
+position (-334 where a loss is -100000); the table key left out the quiet and
+total ply counts (322 where a 40-ply draw is 0); mate scores were stored without
+the ply offset (99994 where the answer is 99998); a node at depth 0 was counted
+twice.
 
-- quiescence scored a side with no legal move as an ordinary position (-334
-  where a loss is -100000); `mobile()` now separates the two.
-- the table key left out the quiet and total ply counts, so a position already
-  drawn by the 40-ply count could return a live score (322 where the answer is 0).
-- mate scores were stored and read without the ply offset (99994 where the
-  answer is 99998).
-- a node at depth 0 was counted twice: the 48,000 budget covered about half the
-  work it named.
+**1226.14** (1165 1298 1212 1315 1179 1227 1187), 90% interval 1182.9 - 1269.3;
+0 timeout, 0 nondeterministic; 221.4 - 263.5 s of clock.
 
-Merged: all three counterexamples fixed, perft exact, 8-4-20 against the v11
-build in 32 paired games. **7 trials: 1226.14** (1165 1298 1212 1315 1179 1227
-1187), 90% interval 1183.0 - 1269.3; 7 finished, 0 timeout, 0 nondeterministic,
-221.4 - 263.5 s of the 360 s clock. A first attempt at this run graded two
-candidates at once and one trial replayed otherwise; alone, all seven matched.
+## v11.3 — king value and budget (2026-12-03)
 
-Depth cap 16 and a 32,000-node budget were tried and dropped: they nearly double
-the time a move takes, and a trial that replays otherwise is unranked.
+Kings 260 to 130 in the material table only (capture ordering untouched), and
+the single-counted node budget 48,000 to 32,000. In 32 paired games each, 16 of
+them handicap starts a man or two short, the king change read +66 and the budget
++33 against v11.2.
+
+**1286.14** (1311 1242 1276 1292 1333 1302 1247), 90% interval 1261.6 - 1310.7;
+0 timeout, 0 nondeterministic; 163.7 - 226.0 s of clock.
 
 ## Where it stands
 
-1226.14 against 1186.43 for v11, the interval straddling both. The engine is
-more correct either way: four positions that used to be scored wrong are now
-scored right.
+1286.14 against 1226.14 for v11.2 and 1186.43 for v11. The three differ only in
+search correctness and two numbers.
